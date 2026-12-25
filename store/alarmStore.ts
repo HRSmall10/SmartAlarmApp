@@ -6,6 +6,8 @@ interface Alarm {
   label: string;
   isEnabled: boolean;
   skipToday: boolean;
+  selectedDates: string[]; // Dates the alarm should ring
+  exceptionDates: string[]; // Dates to skip (e.g., holidays)
 }
 
 interface AlarmState {
@@ -17,8 +19,24 @@ interface AlarmState {
 
 const useAlarmStore = create<AlarmState>((set) => ({
   alarms: [
-    { id: '1', time: '07:00', label: 'Work', isEnabled: true, skipToday: false },
-    { id: '2', time: '08:30', label: 'Gym', isEnabled: false, skipToday: false },
+    { 
+      id: '1', 
+      time: '07:00', 
+      label: 'Work', 
+      isEnabled: true, 
+      skipToday: false,
+      selectedDates: [],
+      exceptionDates: []
+    },
+    { 
+      id: '2', 
+      time: '08:30', 
+      label: 'Gym', 
+      isEnabled: false, 
+      skipToday: false,
+      selectedDates: [],
+      exceptionDates: []
+    },
   ],
   toggleAlarm: (id) => set((state) => ({
     alarms: state.alarms.map((alarm) =>
