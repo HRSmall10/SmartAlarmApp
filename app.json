@@ -1,42 +1,32 @@
-{
-  "expo": {
-    "name": "smart-alarm-app",
-    "slug": "smart-alarm-app",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "smartalarmapp",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
-    },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
-        }
-      ]
-    ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    }
-  }
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { View, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+
+// Import our screens
+import ClockScreen from './screens/ClockScreen';
+import AlarmScreen from './screens/AlarmScreen';
+import StopwatchScreen from './screens/StopwatchScreen';
+import TimerScreen from './screens/TimerScreen';
+
+const Tab = createBottomTabNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarStyle: { backgroundColor: '#000', borderTopColor: '#333' },
+          tabBarActiveTintColor: '#FF9F0A', // Apple's orange accent
+          tabBarInactiveTintColor: '#8E8E93',
+          headerShown: false,
+        }}
+      >
+        <Tab.Screen name="World Clock" component={ClockScreen} />
+        <Tab.Screen name="Alarm" component={AlarmScreen} />
+        <Tab.Screen name="Stopwatch" component={StopwatchScreen} />
+        <Tab.Screen name="Timer" component={TimerScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
 }
