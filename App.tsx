@@ -1,3 +1,4 @@
+import RingingScreen from './screens/RingingScreen';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, useEffect } from 'react-native';
@@ -20,7 +21,25 @@ export default function App() {
   }, []);
 
   return (
+    <NavigationContainer
+export default function App() {
+  useEffect(() => {
+    const interval = setInterval(checkAlarms, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
     <NavigationContainer>
+      {/* THIS IS THE NEW LINE */}
+      <RingingScreen /> 
+
+      <Tab.Navigator ... >
+         {/* ... tabs ... */}
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+>
       <Tab.Navigator
         screenOptions={{
           tabBarStyle: { backgroundColor: '#000', borderTopColor: '#333' },

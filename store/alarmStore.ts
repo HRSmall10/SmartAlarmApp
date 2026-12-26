@@ -15,10 +15,13 @@ interface AlarmState {
   toggleAlarm: (id: string) => void;
   skipToday: (id: string) => void;
   addAlarm: (newAlarm: Omit<Alarm, 'id'>) => void;
+activeAlarm: any | null; // Add this
+setActiveAlarm: (alarm: any | null) => void; // Add this
 }
 
 const useAlarmStore = create<AlarmState>((set) => ({
-  alarms: [
+  alarms: [activeAlarm: null,
+setActiveAlarm: (alarm) => set({ activeAlarm: alarm }),
     { 
       id: '1', 
       time: '07:00', 

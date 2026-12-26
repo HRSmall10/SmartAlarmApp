@@ -1,38 +1,61 @@
+import { Audio } from 'expo-av';
 import useAlarmStore from '../store/alarmStore';
 
-export const checkAlarms = () => {
+let currentSound: any = null; // Keeps track of the playing sound instance
+
+// Make sure these filenames match exactly what you put in your assets folder!
+const ALARM_SOUNDS = [
+  require('../assets/alarm_1.mp3'), 
+  require('../assets/alarm_2.mp3'),
+  require('../assets/alarm_3.mp3'),
+];
+
+export const checkAlarms = async () => {
   const now = new Date();
   const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-  const todayString = now.toISOString().split('T')[0]; // YYYY-MM-DD
+  const todayString = now.toISOString().split('T')[0];
 
-  const { alarms, skipToday } = useAlarmStore.getState();
+  const { alarms, skipToday, setActiveAlarm } = useAlarmStore.getState();
 
-  alarms.forEach(alarm => {
-    if (!alarm.isEnabled || alarm.skipToday) return;
+  for (const alarm of alarms) {
+    if (!alarm.isEnabled || alarm.skipToday) continue;
 
-    // Check if it's the right time
     if (alarm.time === currentTime) {
-      // Check if today is an exception (Holiday)
-      if (alarm.exceptionDates.includes(todayString)) {
-        console.log(`Skipping alarm ${alarm.label} due to holiday exception.`);
-        return;
-      }
+      // Check Exceptions (Holidays)
+      if (alarm.exceptionDates.includes(todayString)) continue;
+      
+      // Check Specific Dates
+      if (alarm.selectedDates.length > 0 && !alarm.selectedDates.includes(todayString)) continue;
 
-      // If using specific dates, check if today is one of them
-      if (alarm.selectedDates.length > 0 && !alarm.selectedDates.includes(todayString)) {
-        return;
-      }
-
-      // If all checks pass, trigger the alarm!
-      triggerAlarm(alarm);
+      // Trigger the alarm
+      await triggerAlarm(alarm);
+      setActiveAlarm(alarm); // Tell the UI to show the Ringing Screen!
+      break; // Only ring one at a time
     }
-  });
+  }
 };
 
-const triggerAlarm = (alarm: any) => {
-  console.log(`🔔 ALARM RINGING: ${alarm.label}`);
-  alert(`Time for: ${alarm.label}`);
-  
-  // Automatically skip today after it rings once to prevent looping
-  skipToday(alarm.id);
+const triggerAlarm = async (alarm: any) => {
+  if (currentSound) return; // Don't start if already playing
+
+  try {
+    const randomIndex = Math.floor(Math.random() * ALARM_SOUNDS.length);
+    const { sound } = await Audio.Sound.createAsync(
+      ALARM_SOUNDS[randomIndex],
+      { shouldPlay: true, isLooping: true, volume: 1.0 }
+    );
+    currentSound = sound;
+  } catch (error) {
+    console.error('Error playing sound:', error);
+  }
+};
+
+// Exported function for the "Stop" button to call
+export const stopAlarmSound = async () => {
+  if (currentSound) {
+    await currentSound.stopAsync();
+    await currentSound.unloadAsync();
+    currentSound = null;
+  }
+  useAlarmStore.getState().setActiveAlarm(null); // Hide the screen
 };
