@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import useAlarmStore from '../store/alarmStore';
-import { stopAlarmSound } from '../utils/alarmEngine';
-
+import { stopAlarmSound, snoozeAlarm } from '../utils/alarmEngine';
 export default function RingingScreen() {
   const { activeAlarm, setActiveAlarm } = useAlarmStore();
 
@@ -11,10 +10,10 @@ export default function RingingScreen() {
   };
 
   const handleSnooze = () => {
-    stopAlarmSound();
-    alert("Snoozed for 5 minutes"); // Placeholder for snooze logic
+    if (activeAlarm) {
+      snoozeAlarm(activeAlarm); // This triggers the 5-minute delay logic
+    }
   };
-
   if (!activeAlarm) return null;
 
   return (

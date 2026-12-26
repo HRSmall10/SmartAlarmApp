@@ -58,4 +58,34 @@ export const stopAlarmSound = async () => {
     currentSound = null;
   }
   useAlarmStore.getState().setActiveAlarm(null); // Hide the screen
+// Function to handle snoozing
+export const snoozeAlarm = async (originalAlarm: any) => {
+  // Stop the current sound first
+  if (currentSound) {
+    await currentSound.stopAsync();
+    await currentSound.unloadAsync();
+    currentSound = null;
+  }
+
+  // Calculate snooze time (5 minutes from now)
+  const now = new Date();
+  const snoozeTime = new Date(now.getTime() + 5 * 60000); 
+  const snoozeTimeString = `${snoozeTime.getHours().toString().padStart(2, '0')}:${snoozeTime.getMinutes().toString().padStart(2, '0')}`;
+  
+  console.log(`⏰ Snoozed until ${snoozeTimeString}`);
+
+  // Create a temporary "Snoozed" alarm in the store
+  const { addAlarm } = useAlarmStore.getState();
+  
+  addAlarm({
+    time: snoozeTimeString,
+    label: `${originalAlarm.label} (Snooze)`,
+    isEnabled: true,
+    skipToday: false,
+    selectedDates: [], // Snooze only happens once today
+    exceptionDates: [],
+  });
+
+  useAlarmStore.getState().setActiveAlarm(null);
+};
 };
